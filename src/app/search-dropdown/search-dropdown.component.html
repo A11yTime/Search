@@ -1,0 +1,53 @@
+<div class="search-container">
+  <label for="search-input"> Search Products </label>
+
+  <div class="search-box">
+    <input
+      id="search-input"
+      type="search"
+      [formControl]="searchControl"
+      autocomplete="off"
+      role="combobox"
+      aria-autocomplete="list"
+      [attr.aria-expanded]="showDropdown"
+      aria-controls="search-results"
+      [attr.aria-activedescendant]="
+        activeIndex >= 0 ? 'option-' + activeIndex : null
+      "
+      (keydown)="onKeyDown($event)"
+      (blur)="closeDropdown()"
+    />
+
+    @if (searchControl.value) {
+      <button
+        type="button"
+        class="clear-button"
+        aria-label="Clear search"
+        title="Clear search"
+        (click)="clearSearch()"
+      >
+        ×
+      </button>
+    }
+  </div>
+
+  @if (showDropdown) {
+    <ul id="search-results" class="search-results" role="listbox">
+      @for (product of suggestions; track product.id; let i = $index) {
+        <li
+          [id]="'option-' + i"
+          role="option"
+          [class.active]="activeIndex === i"
+          [attr.aria-selected]="selectedValue === product.name ? 'true' : 'false'"
+          (mousedown)="selectedProduct(product)"
+        >
+          {{ product.name }}
+        </li>
+      }
+
+      @if (suggestions.length === 0) {
+        <li class="no-results" role="option">No results found</li>
+      }
+    </ul>
+  }
+</div>
